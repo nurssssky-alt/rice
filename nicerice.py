@@ -14,14 +14,20 @@ from string import Template
 import time
 import zipfile
 
+def xdg_dir(name, fallback):
+    # Path("") is the working directory. A TTY can export empty XDG variables.
+    path = Path(os.environ.get(name, ""))
+    return path if path.is_absolute() else HOME / fallback
+
+
 HOME = Path.home()
-CFG = Path(os.getenv("XDG_CONFIG_HOME", HOME / ".config"))
-DATA = Path(os.getenv("XDG_DATA_HOME", HOME / ".local/share"))
+CFG = xdg_dir("XDG_CONFIG_HOME", ".config")
+DATA = xdg_dir("XDG_DATA_HOME", ".local/share")
 RICE = CFG / "nicerice"
 WALLS = DATA / "nicerice/wallpapers"
 DOTS = HOME / ".local/lib/nicerice/gtklock-dots.so"
 PALETTE = RICE / "palette.json"
-STATE = Path(os.getenv("XDG_STATE_HOME", HOME / ".local/state")) / "nicerice"
+STATE = xdg_dir("XDG_STATE_HOME", ".local/state") / "nicerice"
 SYSTEMCTL = ["systemctl", "--user"]
 
 
@@ -323,12 +329,17 @@ def apply(path, origin=(.5, .5)):
     return bool(changed)
 
 
-def session():
+def session(*, launch_apps=True):
     units = ["nicerice-shell.service", "nicerice-lock.service", "nicerice-waybar.service"]
     if sp.run(["awww", "query"], capture_output=True).returncode:
         units.append("nicerice-wallpaper.service")
-    sp.run([*SYSTEMCTL, "start", *units], check=True)
+    # A failed panel or lock unit must not prevent a working daemon from
+    # painting the wallpaper. Preserve the service failure for diagnostics.
+    started = sp.run([*SYSTEMCTL, "start", *units], timeout=30)
     wallpaper(current(), True)
+    started.check_returncode()
+    if not launch_apps:
+        return
     for item in preferences().get("startup", []):
         if not item.get("enabled"):
             continue

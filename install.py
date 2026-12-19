@@ -12,15 +12,18 @@ import stat
 import subprocess as sp
 import sys
 import tempfile
+import time
+import tomllib
 from xml.etree import ElementTree
 from datetime import datetime
 import preferences as prefs
 from nicerice import (CFG, DATA, DOTS, HOME, RICE, STATE, WALLS, atomic, choices,
-                      current, directory, merge_setting, read, reduced_motion, render)
+                      current, directory, merge_setting, read, reduced_motion, render, session)
 
 ROOT = Path(__file__).resolve().parent
 BIN = HOME / ".local/bin/nicerice"
 BACKUPS = STATE / "backups"
+SESSION_COMMAND = "$HOME/.local/bin/nicerice session"
 
 
 def build_dots():
@@ -206,6 +209,18 @@ def updates(style=None):
     return encoded
 
 
+def validate_umbriel(path=None):
+    args = ["umbriel", "config", "validate", "--json"]
+    if path is not None:
+        args.extend(["-c", path])
+    result = sp.run(args, capture_output=True, text=True, timeout=5)
+    report = json.loads(result.stdout or "{}")
+    if result.returncode or not report.get("valid"):
+        detail = " · ".join(d["message"] for d in report.get("diagnostics", []))
+        raise ValueError("Umbriel отклонил изменения. " + (detail or result.stderr)[:480])
+    return Path(report["path"])
+
+
 def validate(files):
     with tempfile.TemporaryDirectory() as d:
         for path, data in files.items():
@@ -220,17 +235,79 @@ def validate(files):
                 source = CFG / "umbriel" / name
                 if source not in files and source.is_file():
                     shutil.copyfile(source, Path(d) / name)
-            result = sp.run(["umbriel", "config", "validate", "--json", "-c", Path(d) / "config.toml"],
-                            capture_output=True, text=True, timeout=5)
-            report = json.loads(result.stdout or "{}")
-            if result.returncode or not report.get("valid"):
-                detail = " · ".join(d["message"] for d in report.get("diagnostics", []))
-                raise ValueError("Umbriel отклонил изменения. " + (detail or result.stderr)[:480])
+            validate_umbriel(Path(d) / "config.toml")
     for path in files:
         if path.is_symlink() or (path.exists() and not path.is_file()):
             raise ValueError(f"Проверь путь {path}")
         if not path.resolve().is_relative_to(HOME.resolve()):
             raise ValueError(f"За пределами домашней папки: {path}")
+
+
+def verify_install():
+    # Check what a normal login would find, without forcing a config with -c.
+    selected = validate_umbriel()
+    print(f"Umbriel выбрал {selected}", flush=True)
+    if selected.resolve() != prefs.WM.resolve():
+        raise ValueError(f"Ожидался {prefs.WM}. Проверь пользователя и XDG_CONFIG_HOME. "
+                         "Запусти bash install.sh --repair из своего терминала.")
+    config = tomllib.loads(read(prefs.WM))
+    if SESSION_COMMAND not in config.get("general", {}).get("autostart", []):
+        raise ValueError("В выбранном конфиге нет автозапуска NiceRice. Запусти bash install.sh --repair.")
+    if not BIN.is_file() or not os.access(BIN, os.X_OK):
+        raise ValueError(f"Не удаётся запустить {BIN}. Проверь права и параметр noexec.")
+    keys = tomllib.loads(read(prefs.KEYS)).get("keybinds", {})
+    if not keys or "keys.toml" not in config.get("include", {}).get("files", []):
+        raise ValueError("Не подключены сочетания клавиш NiceRice. Запусти bash install.sh --repair.")
+    key = keys.get("Mod+T")
+    action = key.get("action") if isinstance(key, dict) else key
+    print("Win + T открывает Kitty" if action == "spawn kitty" else "Win + T переназначено в keys.toml")
+
+
+def live_autostart():
+    result = sp.run(["umbriel", "config", "get", "general.autostart", "--json"],
+                    capture_output=True, text=True, timeout=4)
+    if result.returncode:
+        raise ValueError("Нет связи с Umbriel. Открой терминал в сеансе Umbriel под тем же пользователем.")
+    return SESSION_COMMAND in json.loads(result.stdout).get("value", [])
+
+
+def desktop_status():
+    layers = json.loads(sp.check_output(["umbriel", "layers", "--json"], timeout=4))
+    bar = any(layer.get("mapped") and layer.get("namespace") == "waybar" for layer in layers)
+    background = sp.run(["awww", "query", "--json"], capture_output=True, timeout=4)
+    screens = json.loads(background.stdout).get("", []) if not background.returncode else []
+    image = str(current().resolve())
+    wall = bool(screens) and all(s["displaying"].get("image") == image for s in screens)
+    shell = sp.run(["qs", "-c", "nicerice", "ipc", "call", "icons", "style"],
+                   capture_output=True, timeout=4)
+    return {"Waybar": bar, "Обои": wall, "Quickshell": shell.returncode == 0}
+
+
+def check_desktop(repair=False):
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        print("Нет активного Wayland в этом терминале. Проверь сеанс из терминала Umbriel.")
+        return
+    active = live_autostart()
+    if repair:
+        # A config reload alone keeps watching the packaged config if the
+        # compositor started before NiceRice was installed.
+        sp.run(["umbriel", "config-replace", prefs.WM], check=True, timeout=8)
+        active = live_autostart()
+    if not active:
+        raise ValueError("Запущенный Umbriel не загрузил автозапуск NiceRice. "
+                         "Проверь local.toml и выполни bash install.sh --repair.")
+    if repair:
+        session(launch_apps=False)
+    deadline = time.monotonic() + (6 if repair else 0)
+    while True:
+        status = desktop_status()
+        if all(status.values()) or time.monotonic() >= deadline:
+            break
+        time.sleep(.25)
+    for label, ok in status.items():
+        print("[OK]" if ok else "[Ошибка]", label)
+    if not all(status.values()):
+        raise ValueError("Проверь службы командой systemctl --user status 'nicerice-*' --no-pager")
 
 
 def digest(data):
@@ -269,7 +346,8 @@ def deploy(dry_run=False, style=None):
 
 def commit(files, dry_run=False, before_write=None):
     validate(files)
-    changes = {p: data for p, data in files.items() if not p.exists() or p.read_bytes() != data}
+    changes = {p: data for p, data in files.items() if not p.exists() or p.read_bytes() != data
+               or (p == BIN and not p.stat().st_mode & stat.S_IXUSR)}
     if not changes:
         print("Уже актуально")
         return
@@ -318,6 +396,10 @@ def main():
                 restore(Path(directory))
         case ["--check"]:
             deploy(True)
+        case ["--verify" | "--doctor" | "--activate" as mode]:
+            verify_install()
+            if mode != "--verify":
+                check_desktop(repair=mode == "--activate")
         case ["--icons", "sf" | "solar" | "lucide" as style, *extra] if extra in ([], ["--check"]):
             deploy(bool(extra), style)
         case []:

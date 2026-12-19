@@ -66,7 +66,7 @@ esac
     def test_from_empty_home_through_reinstall_and_restore(self):
         self.assertIn("Dusk.png", self.invoke("--check"))
         self.assertFalse(list(self.home.iterdir()))
-        self.invoke(reply="n")
+        self.assertIn("не применены", self.invoke(reply="n"))
         self.assertFalse(list(self.home.iterdir()))
         self.invoke(reply="y")
         wm = tomllib.loads((self.cfg / "umbriel/config.toml").read_text())
@@ -92,6 +92,96 @@ esac
         self.assertFalse(wallpaper.exists())
         self.assertFalse((self.cfg / "umbriel/config.toml").exists())
         self.assertFalse((self.home / ".local/bin/nicerice").exists())
+
+    def test_tty_with_empty_xdg_variables_uses_login_paths(self):
+        empty = dict(XDG_CONFIG_HOME="", XDG_DATA_HOME="", XDG_STATE_HOME="")
+        output = self.invoke("--yes", **empty)
+        config = self.cfg / "umbriel/config.toml"
+        self.assertIn(str(config), output)
+        self.assertIn("Win + T открывает Kitty", output)
+        self.assertTrue(config.is_file())
+        self.assertTrue((self.data / "nicerice/wallpapers/Dusk.png").is_file())
+        self.assertTrue((self.state / "nicerice/backups").is_dir())
+        self.assertFalse((self.root / "umbriel").exists())
+        self.assertIn(str(config), self.invoke("--doctor"))
+        self.assertIn("абсолютный путь", self.invoke("--yes", code=1, XDG_CONFIG_HOME="rel"))
+        self.assertFalse((self.root / "rel").exists())
+
+    def test_detects_packaged_config_and_missing_executable_bit(self):
+        self.invoke("--yes")
+        binary = self.home / ".local/bin/nicerice"
+        binary.chmod(0o600)
+        self.assertIn("права", self.invoke("--doctor", code=1))
+        self.invoke("--repair", reply="y")
+        self.assertTrue(os.access(binary, os.X_OK))
+        self.stub("umbriel", """
+if [ "$*" = "config validate --json" ]; then
+    echo '{"valid":true,"path":"/usr/share/umbriel/config.toml"}'
+else
+    exec /usr/bin/umbriel "$@"
+fi
+""")
+        for args in (["--doctor"], ["--yes"], []):
+            output = self.invoke(*args, code=1)
+            self.assertIn("/usr/share/umbriel/config.toml", output)
+            self.assertIn("XDG_CONFIG_HOME", output)
+            self.assertNotIn("Файлы проверены", output)
+
+    def test_live_repair_even_when_files_are_current(self):
+        self.invoke("--yes")
+        self.stub("umbriel", """
+case "$1 $2" in
+    "config validate") exec /usr/bin/umbriel "$@" ;;
+    "config get")
+        if [ -f "$HOME/replaced" ]; then
+            echo '{"value":["$HOME/.local/bin/nicerice session"]}'
+        else
+            echo '{"value":[]}'
+        fi ;;
+    "config-replace "*) printf %s "$2" > "$HOME/replaced" ;;
+    "layers --json") echo '[{"namespace":"waybar","mapped":true}]' ;;
+    *) exit 88 ;;
+esac
+""")
+        self.stub("systemctl", """
+case "$*" in
+    "--user start "*) echo "$*" >> "$HOME/start" ;;
+    *) echo unexpected > "$HOME/unsafe"; exit 77 ;;
+esac
+""")
+        self.stub("awww", """
+case "$*" in
+    "query") test -f "$HOME/start" ;;
+    "query --json") printf '{"":[{"displaying":{"image":"%s"}}]}' "$XDG_DATA_HOME/nicerice/wallpapers/Dusk.png" ;;
+    "img "*) touch "$HOME/painted" ;;
+    *) exit 88 ;;
+esac
+""")
+        self.stub("qs", 'test "$*" = "-c nicerice ipc call icons style" && echo solar')
+        env = dict(WAYLAND_DISPLAY="wayland-test")
+        self.assertIn("не загрузил", self.invoke("--doctor", code=1, **env))
+        self.assertFalse((self.home / "replaced").exists())
+        self.assertFalse((self.home / "start").exists())
+        self.assertIn("NiceRice запущен", self.invoke("--repair", **env))
+        self.assertEqual((self.home / "replaced").read_text(), str(self.cfg / "umbriel/config.toml"))
+        self.assertIn("nicerice-wallpaper.service", (self.home / "start").read_text())
+        self.assertTrue((self.home / "painted").exists())
+        self.assertIn("[OK] Waybar", self.invoke("--doctor", **env))
+        self.assertEqual(len((self.home / "start").read_text().splitlines()), 1)
+        self.assertEqual(len(list((self.state / "nicerice/backups").iterdir())), 1)
+
+    def test_repair_does_not_repeat_application_autostart(self):
+        with patch.object(nicerice, "preferences") as prefs, \
+             patch.object(nicerice, "current", return_value=self.home / "Dusk.png"), \
+             patch.object(nicerice, "wallpaper") as paint, \
+             patch.object(nicerice.sp, "run", return_value=sp.CompletedProcess([], 0)) as run:
+            nicerice.session(launch_apps=False)
+            prefs.assert_not_called()
+            paint.assert_called_once()
+            run.return_value = sp.CompletedProcess(["systemctl"], 1)
+            with self.assertRaises(sp.CalledProcessError):
+                nicerice.session(launch_apps=False)
+            self.assertEqual(paint.call_count, 2)
 
     def test_missing_packages_never_trigger_unattended_install(self):
         for args in (["--check"], ["--yes"], []):

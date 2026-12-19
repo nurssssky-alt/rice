@@ -7,6 +7,8 @@ usage() {
 NiceRice для CachyOS
   bash install.sh                 Проверить зависимости и предложить установку
   bash install.sh --check         Проверить пакеты и показать изменения без записи
+  bash install.sh --doctor        Проверить конфиг и открытый рабочий стол без изменений
+  bash install.sh --repair        Восстановить файлы и запустить NiceRice в текущем Umbriel
   bash install.sh --yes           Применить настройки, только если пакеты уже есть
   bash install.sh --restore ПУТЬ  Откатить один снимок настроек
   bash install.sh --help          Показать справку
@@ -20,6 +22,8 @@ case "$#:${1:-}" in
     0:) ;;
     1:--help|1:-h) usage; exit 0 ;;
     1:--check) mode=check ;;
+    1:--doctor) mode=doctor ;;
+    1:--repair) mode=repair ;;
     1:--yes) mode=yes ;;
     2:--restore) mode=restore ;;
     *) usage >&2; exit 2 ;;
@@ -29,6 +33,14 @@ umask 077
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 [[ -r "$here/install.py" && -f "$here/assets/dusk.svg" ]] || die "Распакуй весь архив NiceRice в одну папку."
 export PYTHONDONTWRITEBYTECODE=1
+
+for name in XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME; do
+    if [[ -z "${!name:-}" ]]; then
+        unset "$name"
+    elif [[ ${!name} != /* ]]; then
+        die "$name должен содержать абсолютный путь. Исправь его или убери из окружения."
+    fi
+done
 
 confirm() {
     local reply
@@ -48,6 +60,9 @@ if [[ $mode == restore ]]; then
     reload_units
     printf '%s\n' 'Откат завершён. Пакеты остались на месте.'
     exit 0
+fi
+if [[ $mode == doctor ]]; then
+    exec /usr/bin/python3 -B "$here/install.py" --doctor
 fi
 
 command -v pacman >/dev/null || die "Нужна система с pacman. Эта сборка рассчитана на CachyOS."
@@ -106,20 +121,34 @@ printf '%s\n' 'Зависимости проверены.'
 if [[ $mode == check ]]; then
     exec /usr/bin/python3 -B "$here/install.py" --check
 fi
-if [[ $mode == ask ]]; then
+deploy=yes
+if [[ $mode == ask || $mode == repair ]]; then
     changes=$(/usr/bin/python3 -B "$here/install.py" --check)
     if [[ $changes == 'Уже актуально' ]]; then
         printf '%s\n' "$changes"
-        exit 0
+        deploy=no
+    else
+        printf 'Будут созданы или обновлены файлы в домашней папке (%s).\n' "$(wc -l <<< "$changes")"
+        printf '%s\n' 'Umbriel, Waybar, Quickshell, gtklock, Kitty, Fish, Fastfetch, btop, GTK, Qt и службы NiceRice.' \
+            'Полный список доступен через bash install.sh --check.'
+        [[ -t 0 ]] || die "Для подтверждения нужен терминал. С готовыми пакетами доступен --yes."
+        if ! confirm 'Сохранить резервную копию и применить настройки NiceRice?'; then
+            printf '%s\n' 'Настройки NiceRice не применены. Для установки повтори bash install.sh и ответь y.'
+            exit 0
+        fi
     fi
-    printf 'Будут созданы или обновлены файлы в домашней папке (%s).\n' "$(wc -l <<< "$changes")"
-    printf '%s\n' 'Umbriel, Waybar, Quickshell, gtklock, Kitty, Fish, Fastfetch, btop, GTK, Qt и службы NiceRice.' \
-        'Полный список доступен через bash install.sh --check.'
-    [[ -t 0 ]] || die "Для подтверждения нужен терминал. С готовыми пакетами доступен --yes."
-    confirm 'Сохранить резервную копию и применить настройки NiceRice?' || exit 0
 fi
 
-/usr/bin/python3 -B "$here/install.py"
+if [[ $deploy == yes ]]; then
+    /usr/bin/python3 -B "$here/install.py"
+fi
 reload_units
-printf '%s\n' 'Готово. При следующем входе выбери сеанс Umbriel.' \
-    'Win + I   Настройки   ·   Win + T   Терминал   ·   Win + Space   Поиск'
+if [[ $mode == repair && -n ${WAYLAND_DISPLAY:-} ]]; then
+    /usr/bin/python3 -B "$here/install.py" --activate
+    printf '%s\n' 'NiceRice запущен. Перезаходить в сеанс не нужно.'
+else
+    /usr/bin/python3 -B "$here/install.py" --verify
+    printf '%s\n' 'Файлы проверены. При следующем входе выбери сеанс Umbriel.' \
+        'В уже открытом Umbriel можно выполнить bash install.sh --repair.'
+fi
+printf '%s\n' 'Win + I   Настройки   ·   Win + Space   Поиск'

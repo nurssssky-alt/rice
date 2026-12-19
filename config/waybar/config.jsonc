@@ -1,0 +1,77 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 0,
+  "fixed-center": true,
+  "reload_style_on_change": true,
+  "modules-left": ["umbriel/workspaces", "wlr/taskbar"],
+  "modules-center": ["mpris"],
+  "modules-right": ["tray", "network", "pulseaudio", "clock"],
+  "umbriel/workspaces": {
+    "format": " ",
+    "all-outputs": false,
+    "enable-bar-scroll": true
+  },
+  "wlr/taskbar": {
+    "format": "{app_id}",
+    "tooltip-format": "{title}",
+    "all-outputs": false,
+    "on-click": "activate",
+    "rewrite": {
+      "kitty|nicerice-term|.*[Tt]erminal.*": "{symbol:terminal}",
+      "nicerice-settings": "{symbol:sliders}",
+      ".*[Mm]usic.*|.*[Aa]udio.*": "{symbol:music}",
+      ".*[Dd]olphin.*|.*[Nn]autilus.*|.*[Tt]hunar.*|.*[Ff]iles.*": "{symbol:folder}",
+      ".*[Ff]irefox.*|.*[Cc]hrom.*|.*[Bb]rowser.*": "{symbol:globe}",
+      ".*[Cc]ode.*|.*[Ee]ditor.*": "{symbol:code}",
+      ".*[Vv]ideo.*|.*[Mm]pv.*|.*[Vv][Ll][Cc].*": "{symbol:video}",
+      "(?!(?:kitty|nicerice-term|.*[Tt]erminal.*|nicerice-settings|.*[Mm]usic.*|.*[Aa]udio.*|.*[Dd]olphin.*|.*[Nn]autilus.*|.*[Tt]hunar.*|.*[Ff]iles.*|.*[Ff]irefox.*|.*[Cc]hrom.*|.*[Bb]rowser.*|.*[Cc]ode.*|.*[Ee]ditor.*|.*[Vv]ideo.*|.*[Mm]pv.*|.*[Vv][Ll][Cc].*)$).+": "{symbol:app}"
+    }
+  },
+  "mpris": {
+    "format": "<span size='125%'>{symbol:music}</span>   {dynamic}",
+    "format-paused": "<span size='125%'>{symbol:pause}</span>   {dynamic}",
+    "format-stopped": "",
+    "dynamic-order": ["artist", "title"],
+    "dynamic-separator": "  —  ",
+    "dynamic-len": 54,
+    "tooltip": false,
+    "on-click": "$HOME/.local/bin/nicerice show music",
+    "on-click-right": "playerctl play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
+  },
+  "tray": {
+    "icon-size": 14,
+    "spacing": 12,
+    "show-passive-items": false,
+    "icons": {}
+  },
+  "network": {
+    "format-wifi": "{symbol:wifi}",
+    "format-ethernet": "{symbol:wired}",
+    "format-linked": "{symbol:wired}",
+    "format-disconnected": "{symbol:disconnected}",
+    "tooltip": false,
+    "on-click": "$HOME/.local/bin/nicerice show controls",
+    "on-click-right": "$HOME/.local/bin/nicerice show network"
+  },
+  "pulseaudio": {
+    "format": "<span size='125%'>{icon}</span>  {volume}%",
+    "format-muted": "<span size='125%'>{symbol:muted}</span>  —",
+    "format-bluetooth": "<span size='125%'>{symbol:bluetooth}</span>  {volume}%",
+    "format-icons": { "headphone": "{symbol:headset}", "default": ["{symbol:off}", "{symbol:quiet}", "{symbol:medium}", "{symbol:sound}"] },
+    "tooltip": false,
+    "scroll-step": 3,
+    "on-click": "$HOME/.local/bin/nicerice show controls",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "clock": {
+    "interval": 10,
+    "format": "{:L%e %b   %H:%M}",
+    "tooltip": false,
+    "on-click": "$HOME/.local/bin/nicerice show calendar",
+    "on-click-right": "$HOME/.local/bin/nicerice show controls"
+  }
+}

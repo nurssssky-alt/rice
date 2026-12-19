@@ -1,0 +1,6 @@
+@define-color base $background;
+@define-color panel $surface_container;
+@define-color ink $on_surface;
+@define-color muted $on_surface_variant;
+@define-color accent $primary;
+@define-color rose $error;

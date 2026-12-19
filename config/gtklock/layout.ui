@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <!-- Independent anchors keep the clock fixed when the input appears. -->
+  <object class="GtkOverlay" id="window-box">
+    <child>
+      <object class="GtkAlignment" id="info-box">
+        <property name="xalign">0.5</property>
+        <property name="yalign">0.32</property>
+        <property name="xscale">0</property>
+        <property name="yscale">0</property>
+        <child>
+          <object class="GtkBox" id="time-box">
+            <property name="name">time-box</property>
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkLabel" id="clock-label">
+                <property name="name">clock-label</property>
+                <property name="justify">center</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="date-label">
+                <property name="name">date-label</property>
+                <property name="justify">center</property>
+                <!-- GLib emits two ASCII minute digits before the two date lines. -->
+                <attributes>
+                  <attribute name="scale" value="7" start="0" end="2"/>
+                  <attribute name="weight" value="bold" start="0" end="2"/>
+                  <attribute name="letter-spacing" value="-5120" start="0" end="2"/>
+                </attributes>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child type="overlay">
+      <object class="GtkAlignment" id="field-anchor">
+        <property name="xalign">0.5</property>
+        <property name="yalign">0.928</property>
+        <property name="xscale">0</property>
+        <property name="yscale">0</property>
+        <child>
+          <!-- Keep GtkEntry realized. Only its opacity changes on the first keystroke. -->
+          <object class="GtkGrid" id="body-grid">
+            <property name="name">body-grid</property>
+            <property name="row-spacing">5</property>
+            <child>
+              <object class="GtkLabel" id="input-label">
+                <property name="no-show-all">True</property>
+                <property name="label">Пароль</property>
+                <property name="mnemonic-widget">input-field</property>
+              </object>
+              <packing><property name="top-attach">0</property></packing>
+            </child>
+            <child>
+              <object class="GtkEntry" id="input-field">
+                <property name="name">input-field</property>
+                <property name="halign">center</property>
+                <property name="xalign">0.5</property>
+                <property name="width-chars">12</property>
+                <property name="width-request">254</property>
+                <property name="visibility">False</property>
+                <property name="input-purpose">password</property>
+                <property name="caps-lock-warning">False</property>
+                <property name="secondary-icon-activatable">False</property>
+                <property name="secondary-icon-sensitive">False</property>
+                <property name="invisible-char">●</property>
+                <signal name="activate" handler="window_pw_check"/>
+              </object>
+              <packing><property name="top-attach">1</property></packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="warning-label">
+                <property name="name">warning-label</property>
+              </object>
+              <packing><property name="top-attach">2</property></packing>
+            </child>
+            <child>
+              <object class="GtkRevealer" id="body-revealer">
+                <property name="transition-type">crossfade</property>
+                <child>
+                  <object class="GtkLabel" id="error-label">
+                    <property name="name">error-label</property>
+                  </object>
+                </child>
+              </object>
+              <packing><property name="top-attach">3</property></packing>
+            </child>
+            <child>
+              <object class="GtkButton" id="unlock-button">
+                <property name="no-show-all">True</property>
+                <property name="label">Разблокировать</property>
+                <signal name="clicked" handler="window_pw_check"/>
+              </object>
+              <packing><property name="top-attach">4</property></packing>
+            </child>
+            <child>
+              <object class="GtkRevealer" id="message-revealer">
+                <property name="no-show-all">True</property>
+                <child>
+                  <object class="GtkScrolledWindow" id="message-scrolled-window">
+                    <property name="hscrollbar-policy">never</property>
+                    <property name="max-content-height">120</property>
+                    <property name="propagate-natural-height">True</property>
+                    <child>
+                      <object class="GtkViewport">
+                        <child>
+                          <object class="GtkBox" id="message-box">
+                            <property name="orientation">vertical</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+              <packing><property name="top-attach">5</property></packing>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

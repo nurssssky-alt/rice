@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 1600 900">
+  <title>NiceRice · Сумерки</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#131a37"/>
+      <stop offset=".46" stop-color="#49578b"/>
+      <stop offset=".76" stop-color="#997fa3"/>
+      <stop offset=".95" stop-color="#f0aa9f"/>
+      <stop offset="1" stop-color="#ffc4a0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffce96" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffad91" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffdbbf" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffdbbf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2=".24" y2="1">
+      <stop stop-color="#a88ea9"/>
+      <stop offset=".17" stop-color="#636e9a"/>
+      <stop offset=".51" stop-color="#394e79"/>
+      <stop offset="1" stop-color="#182544"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#645b89"/>
+      <stop offset=".75" stop-color="#9d809d"/>
+      <stop offset="1" stop-color="#dc9fa1"/>
+    </linearGradient>
+    <linearGradient id="cliff" x2=".1" y2="1">
+      <stop stop-color="#1f2c51"/>
+      <stop offset="1" stop-color="#485279"/>
+    </linearGradient>
+    <path id="star" d="M0 -3 .65 -.55 3 0 .65 .55 0 3 -.65 .55 -3 0 -.65 -.55Z"/>
+    <path id="fir" d="M0 0 -1.6 12 -1 11 -3 18 -2 17 -4 24 -2 22 -5 31 -2 29 -6 38 6 38 2 29 5 31 2 22 4 24 2 17 3 18 1 11 1.6 12Z"/>
+    <g id="grove">
+      <use href="#fir" transform="translate(0 11) scale(.8)"/>
+      <use href="#fir" transform="translate(5 4)"/>
+      <use href="#fir" transform="translate(11 17) scale(.7)"/>
+      <use href="#fir" transform="translate(16 8) scale(.9)"/>
+      <use href="#fir" transform="translate(21 0) scale(1.13)"/>
+      <use href="#fir" transform="translate(27 14) scale(.8)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V594H0Z"/>
+  <ellipse cx="973" cy="585" rx="676" ry="237" fill="url(#glow)"/>
+  <circle cx="1132" cy="231" r="205" fill="url(#halo)"/>
+  <path fill="#ffefdb" d="M1130 192a39 39 0 1 0 37 56 34 34 0 0 1-37-56Z"/>
+  <g fill="#e1e5ff" opacity=".8">
+    <use href="#star" x="331" y="215"/><use href="#star" x="766" y="105"/>
+    <use href="#star" x="1301" y="249"/><use href="#star" x="914" y="325"/>
+    <circle cx="222" cy="113" r=".9"/><circle cx="275" cy="177" r=".7"/>
+    <circle cx="108" cy="214" r=".8"/><circle cx="1529" cy="91" r="1"/>
+    <circle cx="520" cy="284" r="1"/><circle cx="554" cy="213" r=".6"/>
+    <circle cx="608" cy="305" r=".8"/><circle cx="742" cy="150" r=".9"/>
+    <circle cx="881" cy="214" r=".6"/><circle cx="1003" cy="90" r="1"/>
+    <circle cx="1140" cy="332" r=".8"/><circle cx="1274" cy="174" r="1"/>
+    <circle cx="1426" cy="133" r=".7"/><circle cx="1357" cy="279" r=".6"/>
+  </g>
+  <path fill="#f3c5b7" opacity=".24" d="M1600 351Q1450 356 1203 406L1408 383 1378 396 1600 376ZM479 392Q613 397 836 449L638 420 669 416Z"/>
+  <path fill="url(#mist)" d="M0 462 216 410 399 440 544 413 610 455 638 453 730 502 782 489 828 507 891 481 922 491 964 471 1057 503 1223 436 1256 444 1397 401 1600 450V622H0Z"/>
+  <path fill="#67638c" d="M0 482 194 415 405 506 583 487 709 530 757 526 891 567 943 559 1034 524 1096 529 1262 472 1411 451 1600 368V605H0Z"/>
+  <path fill="url(#water)" d="M0 581H1600V900H0Z"/>
+  <ellipse cx="941" cy="579" rx="288" ry="128" fill="url(#glow)" opacity=".51"/>
+  <path fill="url(#cliff)" d="M0 246 101 306 164 319 251 377 301 391 330 414 390 425 472 474 520 485 541 501 659 540 694 566 856 590 660 599 720 617 322 606 0 675Z"/>
+  <path fill="#30395e" d="M1600 273 1513 325 1452 344 1364 417 1327 423 1262 483 1184 529 1106 545 1060 573 986 584 1122 594 1020 610 1600 648Z"/>
+  <g fill="#ffdbc3" opacity=".51">
+    <path d="M764 585H990L883 588ZM822 595H976L861 597ZM936 601H1126L1035 604ZM802 612H982L922 614ZM859 623H965L886 625ZM891 639H1003L954 641Z"/>
+    <path opacity=".6" d="M455 653H792L725 656ZM712 684H1033L796 687ZM1030 670H1322L1111 674ZM845 705H938L865 707ZM903 752H1208L1036 754Z"/>
+  </g>
+  <path fill="#192441" d="M0 432 132 468 222 537 328 571 361 591 428 603 492 632 576 651 698 672 485 678 399 694 0 748Z"/>
+  <path fill="#17223e" d="M1600 420 1518 441 1435 509 1405 516 1333 569 1239 592 1184 622 1086 646 1306 657 1446 691 1600 689Z"/>
+  <path fill="#101932" d="M0 625 147 678 332 702 433 742 614 766 677 789 768 808 496 829 353 865 0 892Z"/>
+  <g fill="#101932">
+    <use href="#grove" transform="translate(63 583) scale(2 2.4)"/>
+    <use href="#grove" transform="translate(122 611) scale(1.7 2)"/>
+    <use href="#grove" transform="translate(175 635) scale(1.4 1.6)"/>
+    <use href="#grove" transform="translate(221 647) scale(1.5 1.5)"/>
+    <use href="#grove" transform="translate(272 647) scale(1.2 1.7)"/>
+    <use href="#grove" transform="translate(317 674) scale(1.2)"/>
+    <use href="#grove" transform="translate(361 687) scale(1.4)"/>
+    <use href="#grove" transform="translate(414 709) scale(1.3 1)"/>
+    <use href="#grove" transform="translate(462 720) scale(1.4 1)"/>
+    <use href="#grove" transform="translate(505 729) scale(1 .8)"/>
+  </g>
+  <path fill="#0c142a" d="M0 900V747Q264 820 471 854Q846 886 1082 804L1210 790 1356 738 1465 722 1600 665V900Z"/>
+</svg>

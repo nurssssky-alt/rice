@@ -1,0 +1,10 @@
+[Unit]
+Description=NiceRice lock
+PartOf=umbriel-session.target
+After=umbriel.service
+
+[Service]
+Environment=QT_QPA_PLATFORMTHEME=qt6ct
+ExecStart=/usr/bin/swayidle -w lock "%h/.local/bin/nicerice lock" before-sleep "%h/.local/bin/nicerice lock"
+Restart=on-failure
+RestartSec=2

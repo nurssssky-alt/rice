@@ -1,0 +1,29 @@
+#!/bin/bash
+set -eu
+if [[ $# != 1 || ( $1 != sf && $1 != solar && $1 != lucide ) ]]; then
+    echo "Использование: ./icons sf | ./icons solar | ./icons lucide" >&2
+    exit 2
+fi
+
+cd -- "$(dirname -- "$0")"
+/usr/bin/python3 -B ./install.py --icons "$1"
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+    # A CSS reload alone won't refresh Pango's font map on the first switch.
+    if systemctl --user is-active --quiet nicerice-waybar.service; then
+        systemctl --user restart nicerice-waybar.service
+    fi
+    if systemctl --user is-active --quiet nicerice-shell.service; then
+        # Older shells can share their systemd cgroup with launched apps.
+        # Never stop the session's launcher to refresh an icon font.
+        for attempt in {1..10}; do
+            if loaded=$(timeout 1s qs -c nicerice ipc call icons style 2>/dev/null); then
+                if [[ $loaded == "$1" ]]; then exit 0; fi
+            elif [[ $? == 124 ]]; then
+                break
+            fi
+            sleep 0.1
+        done
+        echo "Выбор $1 сохранён. Quickshell не подтвердил обновление. Значки загрузятся при следующем входе." >&2
+        exit 1
+    fi
+fi

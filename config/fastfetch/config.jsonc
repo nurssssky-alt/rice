@@ -1,0 +1,14 @@
+{
+  "logo": { "type": "small", "source": "arch", "color": { "1": "blue", "2": "cyan" }, "padding": { "right": 3, "left": 1 } },
+  "display": { "separator": "  ", "color": { "keys": "blue", "title": "cyan" } },
+  "modules": [
+    "break",
+    "title",
+    "break",
+    { "type": "os", "key": "Система", "format": "{3}" },
+    { "type": "wm", "key": "Окна", "format": "{2}" },
+    { "type": "uptime", "key": "В работе", "format": "{?days}{days} д {?}{hours} ч {minutes} мин" },
+    "break",
+    { "type": "colors", "symbol": "circle", "block": { "range": [0, 7] } }
+  ]
+}

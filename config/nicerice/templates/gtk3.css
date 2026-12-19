@@ -1,0 +1,13 @@
+@define-color theme_bg_color $surface_container_low;
+@define-color theme_fg_color $on_surface;
+@define-color theme_base_color $background;
+@define-color theme_text_color $on_surface;
+@define-color theme_selected_bg_color $primary_container;
+@define-color theme_selected_fg_color $on_primary_container;
+@define-color theme_unfocused_bg_color $surface_container_low;
+@define-color theme_unfocused_fg_color $on_surface_variant;
+@define-color theme_unfocused_base_color $background;
+@define-color theme_unfocused_text_color $on_surface_variant;
+@define-color borders $outline_variant;
+@define-color link_color $primary;
+@define-color error_color $error;

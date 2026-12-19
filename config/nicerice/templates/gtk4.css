@@ -1,0 +1,18 @@
+:root {
+    --accent-color: $primary;
+    --accent-bg-color: $primary;
+    --accent-fg-color: $on_primary;
+    --window-bg-color: $surface_container_low;
+    --window-fg-color: $on_surface;
+    --view-bg-color: $background;
+    --view-fg-color: $on_surface;
+    --headerbar-bg-color: $surface_container;
+    --headerbar-fg-color: $on_surface;
+    --sidebar-bg-color: $surface_container;
+    --sidebar-fg-color: $on_surface;
+    --popover-bg-color: $surface_container_high;
+    --popover-fg-color: $on_surface;
+    --dialog-bg-color: $surface_container_high;
+    --dialog-fg-color: $on_surface;
+    --card-bg-color: $surface_container_highest;
+}

@@ -1,0 +1,89 @@
+[keybinds]
+"Mod" = "spawn $HOME/.local/bin/nicerice show search"
+"Mod+Space" = { action = "spawn $HOME/.local/bin/nicerice show search", repeat = false }
+"Mod+Return" = { action = "spawn kitty", repeat = false }
+"Mod+T" = { action = "spawn kitty", repeat = false }
+"Mod+Alt+Return" = { action = "spawn kitty --class nicerice-term fish", repeat = false }
+"Mod+Alt+V" = { action = "spawn $HOME/.local/bin/nicerice visualizer", repeat = false }
+"Mod+E" = "spawn xdg-open \"$HOME\""
+"Mod+B" = "spawn $HOME/.local/bin/nicerice browser"
+"Mod+A" = "spawn $HOME/.local/bin/nicerice show controls"
+"Mod+I" = { action = "spawn $HOME/.local/bin/nicerice settings", repeat = false }
+"Mod+N" = "spawn $HOME/.local/bin/nicerice show calendar"
+"Mod+Alt+W" = "spawn $HOME/.local/bin/nicerice show wallpapers"
+"Mod+L" = { action = "spawn $HOME/.local/bin/nicerice lock", repeat = false }
+"Mod+Slash" = "cheatsheet-toggle"
+"Mod+Escape" = { action = "session-quit", repeat = false }
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Print" = { action = "spawn $HOME/.local/bin/nicerice shot", repeat = false }
+"Shift+Print" = { action = "spawn $HOME/.local/bin/nicerice shot all", repeat = false }
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 3%+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", repeat = false, allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", repeat = false }
+"XF86AudioPlay" = { action = "spawn playerctl play-pause", repeat = false, allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+O" = "overview-toggle"
+"Mod+Tab" = "overview-toggle spread"
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+M" = "window-toggle-maximize"
+"Mod+Shift+M" = "window-toggle-maximize-to-edges"
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+T" = "window-focus-switch-floating"
+"Mod+P" = "window-toggle-pinned"
+"Mod+C" = "column-center"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Minus" = "window-modify-primary-extent -0.02"
+"Mod+Equal" = "window-modify-primary-extent +0.02"
+"Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02"
+"Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02"
+"Mod+Comma" = "window-consume-or-expel-left"
+"Mod+Period" = "window-consume-or-expel-right"
+"Mod+W" = "column-toggle-tabbed"
+"Mod+Alt+Right" = "column-focus-tab-next"
+"Mod+Alt+Left" = "column-focus-tab-previous"
+"Mod+Left" = "window-focus-or-output-left"
+"Mod+Right" = "window-focus-or-output-right"
+"Mod+Up" = "window-focus-up"
+"Mod+Down" = "window-focus-down"
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+Up" = "window-move-up"
+"Mod+Shift+Down" = "window-move-down"
+"Mod+WheelUp" = "window-focus-left"
+"Mod+WheelDown" = "window-focus-right"
+"Mod+Ctrl+Left" = "output-focus-left"
+"Mod+Ctrl+Right" = "output-focus-right"
+"Mod+Ctrl+Shift+Left" = "window-move-to-output-left"
+"Mod+Ctrl+Shift+Right" = "window-move-to-output-right"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Shift+Page_Up" = "window-move-to-workspace-previous"
+"Mod+Shift+Page_Down" = "window-move-to-workspace-next"
+"Mod+Shift+WheelUp" = "workspace-previous"
+"Mod+Shift+WheelDown" = "workspace-next"
+"Mod+Shift+Space" = "window-toggle-scratchpad"
+"Mod+Ctrl+Space" = "scratchpad-toggle"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"

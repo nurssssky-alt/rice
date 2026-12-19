@@ -1,0 +1,50 @@
+@define-color rice_lock_base $primary_container;
+@define-color rice_lock_accent $primary;
+@define-color rice_lock_ink $on_primary_container;
+@define-color rice_lock_error $error;
+
+window {
+    background-color: $background;
+    background-image: linear-gradient(alpha($background,0.44),alpha($background,0.51)), url("$wall");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    font-family: "Onest", "Adwaita Sans";
+    color: mix($on_primary_container, white, 0.30);
+}
+window #clock-label, window.focused:not(.hidden) #clock-label {
+    color: mix($on_primary_container, white, 0.30);
+    font-size: 154px;
+    font-weight: 700;
+    letter-spacing: -5px;
+    margin-bottom: -54px;
+}
+window #date-label, window.focused:not(.hidden) #date-label {
+    color: mix($on_primary_container, white, 0.30);
+    font-size: 22px;
+    font-weight: 500;
+}
+#input-field {
+    color: $on_primary_container;
+    background: alpha($primary_container,0.34);
+    border: 2px solid alpha($primary,0.55);
+    box-shadow: none;
+    border-radius: 30px;
+    caret-color: transparent;
+    padding: 0 16px;
+    min-height: 50px;
+    font-size: 16px;
+    letter-spacing: 5px;
+    transition: border-color 210ms ease, opacity 180ms ease;
+}
+#input-field:disabled { border-color: $tertiary; }
+#error-label, #warning-label { color: $error; font-size: 14px; }
+
+window.hidden #body-grid, window:not(.focused) #body-grid { opacity: 0; }
+#body-grid { opacity: 1; transition: opacity 160ms cubic-bezier(0.23,1,0.32,1); }
+#input-field image {
+    color: transparent;
+    -gtk-icon-transform: scale(0);
+    -gtk-icon-shadow: none;
+    margin: 0 -8px;
+}

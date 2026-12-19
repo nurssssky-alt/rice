@@ -1,0 +1,10 @@
+[Unit]
+Description=NiceRice wallpaper
+PartOf=umbriel-session.target
+After=umbriel.service
+
+[Service]
+Environment=QT_QPA_PLATFORMTHEME=qt6ct
+ExecStart=/usr/bin/awww-daemon
+Restart=on-failure
+RestartSec=2

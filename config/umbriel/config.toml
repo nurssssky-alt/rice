@@ -1,0 +1,180 @@
+# Umbriel 1.1 • local overrides and palette stay outside the keymap.
+[include]
+files = ["keys.toml"]
+
+[include.optional]
+files = ["palette.toml", "local.toml"]
+
+[general]
+autostart = ["$HOME/.local/bin/nicerice session"]
+show_cheatsheet = false
+
+[environment]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+
+# Assigned per monitor by NiceRice Settings for scales below 100%.
+[effects.preset.nicerice_clarity]
+kind = "screen"
+shader = "clarity.glsl"
+
+# Umbriel detects connected outputs and uses the system keyboard layout.
+# Monitor and keyboard sections are added only after a local change.
+
+[layout]
+mode = "scrolling"
+gap = 7
+extent_presets = [0.333, 0.5, 0.667, 0.82]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_focused = "on_overflow"
+center_underfull_strip = true
+
+[appearance]
+corner_radius = 12
+border_width = 1
+outer_border_width = 0
+opaque_fullscreen = true
+
+[appearance.shadow]
+enabled = false
+
+[appearance.tab_bar]
+font = "Adwaita Sans Medium 10"
+corner_radius = 9
+height = 30
+gap = 5
+hide_when_single = true
+
+[appearance.blur]
+enabled = true
+optimized = true
+passes = 3
+radius = 7
+brightness = 0.86
+contrast = 0.92
+saturation = 0.92
+noise = 0.018
+
+[animation]
+enabled = true
+curve = "0.23,1,0.32,1"
+duration_ms = 220
+
+# Give position and size exactly the same response during scrolling reflow.
+[animation.springs]
+reflow = { damping = 1.0, stiffness = 550 }
+appear = { damping = 0.85, stiffness = 600 }
+travel = { damping = 0.9, stiffness = 440 }
+overview = { damping = 1.0, stiffness = 550 }
+
+[animation.windows_move]
+curve = "reflow"
+
+[animation.windows_resize]
+curve = "reflow"
+
+[animation.windows_in]
+style = "popin"
+scale = 0.965
+curve = "reflow"
+
+[animation.windows_out]
+style = "popin"
+scale = 0.93
+duration_ms = 180
+
+[animation.windows_minimize]
+scale = 0.80
+curve = "travel"
+
+[animation.workspaces]
+style = "slide"
+curve = "travel"
+
+[animation.border]
+duration_ms = 150
+
+[animation.windows_opacity]
+duration_ms = 180
+
+[animation.dialogs]
+dim = 0.15
+duration_ms = 180
+
+[animation.scratchpad]
+curve = "appear"
+dim = 0.24
+
+[animation.overview]
+curve = "overview"
+workspace_curve = "travel"
+
+# Quickshell controls the origin and lifetime of its own surfaces.
+[animation.layers]
+enabled = false
+
+[[window_rule]]
+blur = true
+opacity = 0.93
+
+[[window_rule]]
+match.is_focused = false
+opacity = 0.89
+
+# Kitty has native translucent backgrounds. Keep glyphs solid.
+[[window_rule]]
+match.app_id = "^(kitty|nicerice-term|nicerice-audio)$"
+opacity = 1.0
+
+# Optional floating pair. Regular terminals still join the scrolling layout.
+[[window_rule]]
+match.app_id = "^nicerice-term$"
+default_floating = true
+default_maximize = false
+default_floating_size_px = { width = 568, height = 328 }
+default_position = { x = 120, y = 116, anchor = "top_left" }
+
+[[window_rule]]
+match.app_id = "^nicerice-audio$"
+default_floating = true
+default_maximize = false
+default_floating_size_px = { width = 652, height = 368 }
+default_position = { x = 96, y = 58, anchor = "bottom_right" }
+
+[[window_rule]]
+match.is_fullscreen = true
+opacity = 1.0
+blur = false
+
+[[window_rule]]
+match.app_id = "^nicerice-settings$"
+default_floating = true
+default_maximize = false
+allow_shortcuts_inhibit = true
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]Umbriel(SharePicker|Shortcuts)$"
+default_floating = true
+default_floating_size_px = { width = 840, height = 640 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture|Картинка в картинке)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[layer_rule]]
+match.namespace = "^waybar$"
+blur = true
+blur_popups = true
+blur_ignore_alpha = 0.15
+
+[[layer_rule]]
+match.namespace = "^nicerice-(sheet|toast)$"
+blur = true
+blur_optimized = false
+# MenuSurface keeps alpha uniform below 0.81. Blur only the settled glass,
+# never individual glyphs or album art in the last frames of a fade.
+blur_ignore_alpha = 0.74

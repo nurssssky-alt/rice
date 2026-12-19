@@ -1,0 +1,25 @@
+[colors]
+accent_primary = "$primary"
+accent_secondary = "$tertiary"
+background = "$surface_container_low"
+backdrop = "$background"
+text_primary = "$on_surface"
+text_muted = "$on_surface_variant"
+error = "$error"
+insert_hint = "${primary}55"
+
+[colors.border]
+focused = "${primary}e0"
+unfocused = "${on_surface_variant}30"
+
+[colors.overview]
+background_tint = "${background}6b"
+badge = "$primary"
+workspace_background = "${surface}72"
+
+[colors.tab_bar]
+background = "$surface_container"
+active = "$primary"
+active_text = "$on_primary"
+active_unfocused = "$secondary_container"
+text = "$on_surface_variant"
